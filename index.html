@@ -286,7 +286,7 @@ body.stream .cddock { display: none !important; }
 .cdnum small { font-family: var(--f-mono); font-size: .66rem; color: var(--muted); text-transform: uppercase; }
 .cdform [hidden] { display: none !important; }
 .cdcard { max-width: 720px; }
-.pipvideo { position: fixed; right: 0; bottom: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+.pipvideo { position: fixed; right: 0; bottom: 0; width: 160px; height: 100px; opacity: .01; pointer-events: none; z-index: -1; }
 #openPip[aria-pressed="true"] { border-color: var(--hot); color: var(--warm); }
 .toast { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 18px; border-radius: 16px; background: rgba(16,12,22,.94); border: 1px solid var(--hot); box-shadow: 0 10px 40px rgba(0,0,0,.5); font-weight: 700; max-width: calc(100vw - 32px); box-sizing: border-box; }
 .toast .go { min-width: 0; font-size: 1rem; padding: 8px 18px; }
@@ -5382,6 +5382,19 @@ const Scene = (() => {
     if (cur && cur.mode === 'cd') { cdStop(); return; }
     $('go').click();
   }
+  /* the video is prepared on pointerdown so Safari still counts the click as a user gesture when the window opens */
+  function pipPrep() {
+    if (pip.pre) return pip.pre;
+    const v = document.createElement('video');
+    const canWeb = HTMLCanvasElement.prototype.captureStream && ((document.pictureInPictureEnabled && v.requestPictureInPicture) || (v.webkitSupportsPresentationMode && v.webkitSupportsPresentationMode('picture-in-picture')));
+    if (!canWeb) return null;
+    const cv = document.createElement('canvas'); cv.width = 480; cv.height = 300;
+    try { const c = cv.getContext('2d'); pipDraw(c, 480, 300); } catch (e) {}
+    const stream = cv.captureStream(8);
+    v.muted = true; v.playsInline = true; v.autoplay = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.srcObject = stream; v.className = 'pipvideo'; document.body.append(v);
+    v.play().catch(() => {});
+    return (pip.pre = { v, cv, stream });
+  }
   async function openPip() {
     if (pip.kind) { closePip(); return; }
     Sound.unlock();
@@ -5409,15 +5422,21 @@ body:hover .pb{opacity:1}.pb button{font:700 12px system-ui,sans-serif;color:#ff
         startTicker(cdTick); pipSync(); return;
       } catch (e) { /* not allowed here (e.g. inside a frame): fall back to video PiP */ }
     }
-    const v = document.createElement('video');
-    if (document.pictureInPictureEnabled && v.requestPictureInPicture && HTMLCanvasElement.prototype.captureStream) {
+    const pre = pipPrep();
+    if (pre) {
+      const v = pre.v;
       try {
-        const cv = document.createElement('canvas'); cv.width = 480; cv.height = 300;
-        Object.assign(pip, { kind: 'video', cv, video: v }); pipTick();
-        const stream = cv.captureStream(8); pip.stream = stream;
-        v.muted = true; v.playsInline = true; v.srcObject = stream; v.className = 'pipvideo'; document.body.append(v);
-        await v.play(); await v.requestPictureInPicture();
-        v.addEventListener('leavepictureinpicture', pipClosed);
+        Object.assign(pip, { kind: 'video', cv: pre.cv, video: v, stream: pre.stream }); pipTick();
+        if (v.readyState < 1) await new Promise(r => { v.addEventListener('loadedmetadata', r, { once: true }); setTimeout(r, 1000); });
+        if (document.pictureInPictureEnabled && v.requestPictureInPicture) {
+          await v.requestPictureInPicture();
+          v.addEventListener('leavepictureinpicture', pipClosed);
+        } else if (v.webkitSupportsPresentationMode && v.webkitSupportsPresentationMode('picture-in-picture')) {
+          v.webkitSetPresentationMode('picture-in-picture');
+          await new Promise((ok, no) => { const t = setTimeout(() => no(0), 1500); const h = () => { if (v.webkitPresentationMode === 'picture-in-picture') { clearTimeout(t); ok(); } }; v.addEventListener('webkitpresentationmodechanged', h); h(); });
+          v.addEventListener('webkitpresentationmodechanged', () => { if (v.webkitPresentationMode !== 'picture-in-picture' && pip.video === v) pipClosed(); });
+        } else throw 0;
+        v.play().catch(() => {});
         startTicker(cdTick); pipSync();
         try {
           navigator.mediaSession.setActionHandler('play', pipGo);
@@ -5426,12 +5445,12 @@ body:hover .pb{opacity:1}.pb button{font:700 12px system-ui,sans-serif;color:#ff
         return;
       } catch (e) { pipClosed(); }
     }
-    msg.hidden = false; msg.textContent = 'Dein Browser kann hier kein Mini-Fenster öffnen. Es klappt in Chrome, Edge und Safari am Mac und PC.';
+    msg.hidden = false; msg.textContent = 'Dieses Fenster erlaubt kein Mini-Fenster. Öffne T-Minus im normalen Safari- oder Chrome-Fenster, dort klappt es.';
     clearTimeout(msg._t); msg._t = setTimeout(() => msg.hidden = true, 7000);
   }
   function pipClosed() {
     stopTicker();
-    if (pip.video) { try { pip.stream.getTracks().forEach(t => t.stop()); } catch (e) {} pip.video.remove(); }
+    if (pip.video) { try { pip.stream.getTracks().forEach(t => t.stop()); } catch (e) {} pip.video.remove(); pip.pre = null; }
     Object.assign(pip, { kind: null, win: null, cv: null, video: null, stream: null }); pipSync();
   }
   function closePip() {
@@ -5440,6 +5459,7 @@ body:hover .pb{opacity:1}.pb button{font:700 12px system-ui,sans-serif;color:#ff
   }
   function pipSync() { const b = $('openPip'); b.setAttribute('aria-pressed', String(!!pip.kind)); $('pipLabel').textContent = pip.kind ? 'Mini-Fenster schließen' : 'Mini-Fenster'; }
   $('openPip').addEventListener('click', openPip);
+  $('openPip').addEventListener('pointerdown', () => { if (!pip.kind && !window.documentPictureInPicture) pipPrep(); });
 
   Scene.onSfx(name => { if (name === 'thunder') Sound.thunder(); });
 
