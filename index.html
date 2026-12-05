@@ -5925,6 +5925,8 @@ body:hover .pb{opacity:1}.pb button{font:700 12px system-ui,sans-serif;color:#ff
   /* ================= v20: iPhone-Hinweis ================= */
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let iosHinted = false;
+  /* iPhone/iPad: iOS hält Web-Apps im Hintergrund an, ein Mini-Fenster würde dort stehen bleiben. Deshalb gar nicht erst anbieten. */
+  if (isIOS) $('openPip').hidden = true;
   function iosHint() { if (!isIOS || iosHinted || mode === 'watch') return; iosHinted = true; setTimeout(() => hint('iPhone: Der Alarm klingelt nur, solange T-Minus offen ist. Nicht sperren, der Bildschirm bleibt an.', 7000), 400); }
 
   /* ================= v19: als App installierbar (nur eigene Webadresse) ================= */
