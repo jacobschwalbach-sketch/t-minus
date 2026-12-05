@@ -948,6 +948,7 @@ body.saver .label { opacity: .7; }
       <label class="opt"><span><b>Große Ansicht beim Start</b><small>Menü blendet sich beim Start aus, die Zahlen füllen den Bildschirm. Pause holt es zurück.</small></span><input type="checkbox" id="optBig"></label>
       <label class="opt"><span><b>Phasenfarben</b><small>Ganzer Bildschirm: Grün = Belastung, Orange = Pause, Blau = Vorlauf und Cool-down</small></span><input type="checkbox" id="optTint"></label>
       <div class="opt"><span><b>Streamer-Modus</b><small>Nur die Zahlen auf Grün, für OBS mit Chroma-Key. Esc oder Doppelklick beendet ihn.</small></span><button class="chip" id="streamBtn" type="button">Starten</button></div>
+      <div class="opt optcol"><span><b>Mini-Fenster</b><small>Die Größe änderst du, indem du an einer Ecke des Mini-Fensters ziehst. Hier wählst du die Form.</small></span><div class="tabs" id="pipFmt"><button class="chip" type="button" data-pf="wide">Breit</button><button class="chip" type="button" data-pf="square">Quadratisch</button><button class="chip" type="button" data-pf="tall">Hoch</button><button class="chip" type="button" data-pf="strip">Leiste</button></div></div>
       <label class="opt"><span><b>Abbrechen erschweren</b><small>Während der Timer läuft, pausierst und setzt du nur zurück, wenn du die Taste 1,5 Sekunden hältst. Gegen spontanes Aufgeben.</small></span><input type="checkbox" id="optCommit"></label>
       </div>
     </section>
@@ -5320,6 +5321,17 @@ const Scene = (() => {
 
   /* ---- mini window that floats above every app (Picture-in-Picture) ---- */
   const pip = { kind: null, win: null, cv: null, video: null, stream: null };
+  /* Format des Mini-Fensters: Pixel des Videobilds und Startgröße des Fensters */
+  const PIP_FMT = { wide: [960, 540, 340, 200], square: [720, 720, 260, 260], tall: [600, 800, 240, 320], strip: [1080, 300, 400, 120] };
+  let pipFmt = load('pipFmt', 'wide'); if (!PIP_FMT[pipFmt]) pipFmt = 'wide';
+  function setPipFmt(k) {
+    pipFmt = k; save('pipFmt', k);
+    document.querySelectorAll('#pipFmt [data-pf]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pf === k)));
+    const [W, H, ww, wh] = PIP_FMT[k];
+    if (pip.kind === 'video' && pip.cv) { pip.cv.width = W; pip.cv.height = H; pipTick(); }
+    else if (pip.kind === 'doc' && pip.win) { try { pip.win.resizeTo(ww, wh + (pip.win.outerHeight - pip.win.innerHeight)); } catch (e) {} }
+    else if (pip.pre) { try { pip.pre.stream.getTracks().forEach(t => t.stop()); } catch (e) {} pip.pre.v.remove(); pip.pre = null; }
+  }
   let ticker = null;
   function startTicker(fn) {
     stopTicker();
@@ -5352,7 +5364,7 @@ const Scene = (() => {
     const list = cdSorted().slice(0, 2), lh = list.length ? h * .11 : 0, top = list.length ? h * .02 : h * .06;
     const midH = h - lh * list.length - top;
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = 'rgba(255,255,255,.75)'; c.font = `600 ${Math.round(midH * .085)}px "JetBrains Mono", ui-monospace, monospace`; c.fillText(d.label.toUpperCase(), w / 2, top + midH * .16);
+    c.fillStyle = 'rgba(255,255,255,.75)'; { const lab = d.label.toUpperCase(); let lf = Math.round(midH * .085); c.font = `600 ${lf}px "JetBrains Mono", ui-monospace, monospace`; const lw = c.measureText(lab).width; if (lw > w * .88) { lf = Math.floor(lf * w * .88 / lw); c.font = `600 ${lf}px "JetBrains Mono", ui-monospace, monospace`; } c.fillText(lab, w / 2, top + midH * .16); }
     let fs = midH * .5; c.font = `800 ${fs}px ${DISPLAY_FONT}`; const tw = c.measureText(d.text).width; if (tw > w * .9) { fs *= w * .9 / tw; c.font = `800 ${fs}px ${DISPLAY_FONT}`; }
     c.shadowColor = acc[2]; c.shadowBlur = midH * .08; c.fillStyle = d.done && Math.floor(now / 500) % 2 ? acc[0] : '#fff8ec'; c.fillText(d.text, w / 2, top + midH * .53); c.shadowBlur = 0;
     const bw = w * .8, by = top + midH * .86, bh = Math.max(3, midH * .025);
@@ -5388,8 +5400,8 @@ const Scene = (() => {
     const v = document.createElement('video');
     const canWeb = HTMLCanvasElement.prototype.captureStream && ((document.pictureInPictureEnabled && v.requestPictureInPicture) || (v.webkitSupportsPresentationMode && v.webkitSupportsPresentationMode('picture-in-picture')));
     if (!canWeb) return null;
-    const cv = document.createElement('canvas'); cv.width = 480; cv.height = 300;
-    try { const c = cv.getContext('2d'); pipDraw(c, 480, 300); } catch (e) {}
+    const [W, H] = PIP_FMT[pipFmt], cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    try { const c = cv.getContext('2d'); pipDraw(c, W, H); } catch (e) {}
     const stream = cv.captureStream(8);
     v.muted = true; v.playsInline = true; v.autoplay = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.srcObject = stream; v.className = 'pipvideo'; document.body.append(v);
     v.play().catch(() => {});
@@ -5401,7 +5413,7 @@ const Scene = (() => {
     const msg = $('pipNote');
     if (window.documentPictureInPicture) {
       try {
-        const w = await documentPictureInPicture.requestWindow({ width: 340, height: 220 });
+        const w = await documentPictureInPicture.requestWindow({ width: PIP_FMT[pipFmt][2], height: PIP_FMT[pipFmt][3] });
         const d = w.document;
         document.querySelectorAll('link[rel="stylesheet"], link[rel="preconnect"]').forEach(l => d.head.append(l.cloneNode()));
         const st = d.createElement('style');
@@ -5459,6 +5471,8 @@ body:hover .pb{opacity:1}.pb button{font:700 12px system-ui,sans-serif;color:#ff
   }
   function pipSync() { const b = $('openPip'); b.setAttribute('aria-pressed', String(!!pip.kind)); $('pipLabel').textContent = pip.kind ? 'Mini-Fenster schließen' : 'Mini-Fenster'; }
   $('openPip').addEventListener('click', openPip);
+  $('pipFmt').addEventListener('click', e => { const b = e.target.closest('[data-pf]'); if (b) setPipFmt(b.dataset.pf); });
+  setPipFmt(pipFmt);
   $('openPip').addEventListener('pointerdown', () => { if (!pip.kind && !window.documentPictureInPicture) pipPrep(); });
 
   Scene.onSfx(name => { if (name === 'thunder') Sound.thunder(); });
