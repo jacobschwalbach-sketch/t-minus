@@ -957,6 +957,7 @@ body.saver .label { opacity: .7; }
     <section class="pane" id="secView" role="tabpanel" hidden>
       <header class="phead"><h3>Anzeige</h3><p>So gut lesbar wie möglich, auch aus ein paar Metern Entfernung.</p></header>
       <div class="opts">
+      <div class="opt optcol"><span><b>Sprache / Language</b><small>Deutsch oder Englisch. Die Seite lädt dafür kurz neu.</small></span><div class="tabs" id="langSel"><button class="chip" type="button" data-lang="de">Deutsch</button><button class="chip" type="button" data-lang="en">English</button></div></div>
       <div class="opt optcol"><span><b>Design der Uhr</b><small>Scheibe zeigt die Restzeit als schrumpfende Fläche, Ring als Kreis</small></span><div class="tabs" id="faceSel"><button class="chip" type="button" data-face="digits">Ziffern</button><button class="chip" type="button" data-face="flip">Klappziffern</button><button class="chip" type="button" data-face="disk">Scheibe</button><button class="chip" type="button" data-face="ring">Ring</button></div></div>
       <div class="opt optcol"><span><b>Energie</b><small id="powerNote">Normal: flüssige Animation. Sparsam: ruhiger und langsamer, schont den Akku. Standbild: Szene steht still.</small></span><div class="tabs" id="powerSel"><button class="chip" type="button" data-pw="normal">Normal</button><button class="chip" type="button" data-pw="eco">Sparsam</button><button class="chip" type="button" data-pw="still">Standbild</button></div></div>
       <div class="opt optcol"><span><b>Uhrgröße</b><small>Größer, damit du sie auch aus 3 Metern Entfernung liest</small></span><input type="range" id="optSize" min="70" max="160" step="5" aria-label="Uhrgröße"></div>
@@ -1018,6 +1019,95 @@ body.saver .label { opacity: .7; }
 </div>
 
 <script>
+/* ================= language (de / en) ================= */
+const LANG = (() => { try { const v = localStorage.getItem('tminus.lang'); if (v === 'de' || v === 'en') return v; } catch (e) {} return /^de/i.test(navigator.language || 'de') ? 'de' : 'en'; })();
+const LOC = LANG === 'en' ? 'en-GB' : 'de-DE';
+const I18N = {"80er-Neon": "80s neon", "House mit 128 BPM, dicker Bass und Claps": "House at 128 BPM, fat bass and claps", "Uhrzeit": "Time", "Art": "Type", "Einheiten": "Sessions", "Gerade im Akkubetrieb, deshalb läuft T-Minus automatisch sparsam.": "On battery right now, so T-Minus runs in eco mode.", "(25 Min),": "(25 min),", "+ Auf die Liste": "+ Add to list", "+ Schritt": "+ Step", "+1 Min": "+1 min", "1 Min": "1 min", "1 Std": "1 hr", "1,5 Std": "1.5 hr", "10 Min": "10 min", "132 BPM, treibende Kickdrum und rollender Acid-Bass": "132 BPM, driving kick drum and rolling acid bass", "172 BPM, schnelle Breaks und tiefer Bass zum Laufen": "172 BPM, fast breaks and deep bass for running", "2 Std": "2 hr", "25 Min": "25 min", "28 Töne in 6 Gruppen. Klingelt in Dauerschleife, bis du Stopp drückst.": "28 sounds in 6 groups. Rings on repeat until you press Stop.", "3 Min": "3 min", "3 Std": "3 hr", "30 = Sek · 3:00 = Min · 1:30:00 = Std": "30 = sec · 3:00 = min · 1:30:00 = hr", "30 Min": "30 min", "4 Std": "4 hr", "5 Min": "5 min", "528 Hz Klang": "528 Hz Tone", "6× 30 s / 3 Min": "6× 30 s / 3 min", "90 Sek": "90 sec", "Abbrechen": "Cancel", "Abbrechen erschweren": "Make quitting harder", "Abdunkeln": "Dim", "Aktiv in Folge": "Active streak", "Alle Einstellungen (S)": "All settings (S)", "Alle laufen gleichzeitig. Die nächsten siehst du immer oben links. Gespeichert wird auf diesem Gerät; klingeln kann es nur, solange die Seite offen ist.": "They all run at the same time. The next ones always show at the top left. Saved on this device; they can only ring while the page is open.", "Alles ohne Maus, praktisch mit verschwitzten Händen.": "Everything without a mouse, handy with sweaty hands.", "Als Bildschirmschoner starten": "Start as screensaver", "Als CSV exportieren": "Export as CSV", "Als großen Countdown mit Szene anzeigen": "Show as big countdown with scene", "Alter Wecker": "Old Alarm Clock", "Altes Telefon": "Old Telephone", "Anhören": "Listen", "Anlass": "Occasion", "Ansagen & Signale": "Announcements & signals", "Antippen zum Anhören": "Tap to listen", "Anzeige": "Display", "Art des Hintergrunds": "Background type", "Art des Intervalls": "Interval type", "Auf der Uhr hoch/runter ziehen oder scrollen stellt die Minuten (Timer, vor dem Start)": "Dragging up/down or scrolling on the clock sets the minutes (timer, before start)", "Aufgabe": "Task", "Aufgaben (7 Tage)": "Tasks (7 days)", "Aufsteigende Harfen-Arpeggios, freundlich und hell": "Rising harp arpeggios, friendly and bright", "Aus": "Off", "Bahnen ziehen": "Swimming laps", "Baustelle bei Nacht": "Night Construction Site", "Begrüßung": "Welcome", "Beispiele zum Anhängen an die Adresse:": "Examples to add to the address:", "Belastung": "Work", "Bereiche": "Sections", "Bereit": "Ready", "Bis 200 %, damit sie über Spotify & Co. hörbar bleiben": "Up to 200 % so you still hear them over Spotify and similar apps", "Bitte ein Datum in der Zukunft wählen.": "Please pick a date in the future.", "Bitte mindestens 1 Minute eingeben.": "Please enter at least 1 minute.", "Blaue Stunde": "Blue hour", "Boom-Bap mit 808-Bass und E-Piano, 92 BPM": "Boom bap with 808 bass and electric piano, 92 BPM", "Boxen 3× 3 Min": "Boxing 3× 3 min", "Boxglocke": "Boxing bell", "Breit": "Wide", "Das bekannte Piep-Piep-Piep-Piep vom Radiowecker": "The classic beep-beep-beep-beep of a clock radio", "Das ist keine T-Minus-Sicherung.": "This is not a T-Minus backup.", "Datum": "Date", "Datum liegt in der Vergangenheit": "Date is in the past", "Datum und Uhrzeit": "Date and time", "Dauer": "Duration", "Der Verlauf ist leer.": "The history is empty.", "Design der Uhr": "Clock design", "Deutsche Stimme: Halbzeit, noch 1 Minute, 3-2-1, Los und Pause": "Spoken cues: halfway, 1 minute left, 3-2-1, go and rest", "Die Größe änderst du, indem du an einer Ecke des Mini-Fensters ziehst. Hier wählst du die Form.": "Resize the mini window by dragging one of its corners. Pick the shape here.", "Diesen Ablauf unter einem eigenen Namen speichern": "Save this routine under its own name", "Dieser Browser kann hier keine Mitteilungen senden.": "This browser can't send notifications here.", "Dieses Fenster erlaubt kein Mini-Fenster. Öffne T-Minus im normalen Safari- oder Chrome-Fenster, dort klappt es.": "This window doesn't allow a mini window. Open T-Minus in a normal Safari or Chrome window, where it works.", "Digitaler Regen": "Digital Rain", "Digitaler Wecker": "Digital Alarm Clock", "Doppeltes Klingeln wie beim Wählscheiben-Telefon": "Double ring like a rotary phone", "Draußen schneit es": "Snowing outside", "Dunkel und groovy: Walking-Bass, Klavier, Saxofon": "Dark and groovy: walking bass, piano, sax", "Durchgänge": "Rounds", "Dünen": "Dunes", "EDM: Build-up, Airhorn, fetter Bass": "EDM: build-up, air horn, fat bass", "Eigene Farbe": "Custom color", "Eigene Farbe wählen": "Pick a custom color", "Eigener": "Custom", "Eigener Ablauf": "Custom routine", "Eigener Hintergrund": "Custom background", "Ein Link startet T-Minus direkt mit Modus, Zeit, Hintergrund und Aufgabe. Ideal als Lesezeichen oder für die Kurzbefehle-App.": "A link starts T-Minus straight away with mode, time, background and task. Great as a bookmark or for the Shortcuts app.", "Ein Stern entsteht": "A star is born", "Ein langer, warmer Ton wie beim Meditieren": "One long, warm tone like in meditation", "Ein ruhiges Bild ohne Animation. Wähle Farben und ein Muster, das Ergebnis siehst du sofort.": "A calm picture without animation. Pick colors and a pattern and see the result right away.", "Einheiten heute": "Sessions today", "Einstellungen": "Settings", "Einstellungen öffnen": "Open settings", "Ende": "End", "Ende —": "End —", "Energie": "Energy", "Energie / Sport": "Energy / Sport", "Entspannte Beats mit Vinyl-Knistern": "Relaxed beats with vinyl crackle", "Episch & Kino": "Epic & Cinema", "Epische Schlacht": "Epic Battle", "Erde bei Nacht": "Earth at Night", "Erlaubt. Kommt, wenn die Zeit um ist und T-Minus im Hintergrund liegt.": "Allowed. Arrives when time is up and T-Minus is in the background.", "Es ist so weit!": "It's time!", "Farbe": "Color", "Farbe + Muster": "Color + pattern", "Farbe und Muster": "Color and pattern", "Farben": "Colors", "Farbthema": "Color theme", "Favorit entfernen": "Remove favorite", "Feines Rauschen wie bei Papier oder Film": "Fine grain like paper or film", "Feinschliff": "Fine-tuning", "Fertig": "Done", "Fertige Kombinationen": "Ready-made combinations", "Feuer, Regen, Stadt …": "Fire, rain, city …", "Flächen und Landschaften": "Shapes and landscapes", "Fokuszeit vorbei": "Focus time over", "Formen": "Shapes", "Frühling": "Spring", "Frühlingswiese": "Spring Meadow", "Für diese Seite blockiert. Erlaube Mitteilungen in den Browser-Einstellungen (Schloss-Symbol neben der Adresse).": "Blocked for this site. Allow notifications in your browser settings (lock icon next to the address).", "Ganzer Bildschirm: Grün = Belastung, Orange = Pause, Blau = Vorlauf und Cool-down": "Whole screen: green = work, orange = rest, blue = warm-up and cool-down", "Geburtstag": "Birthday", "Gerade läuft eine Szene. Jede Änderung hier schaltet auf deinen Hintergrund um.": "A scene is running. Any change here switches to your background.", "Geräusche": "Sounds", "Geräusche gibt es nur bei Szenen": "Sounds are only available with scenes", "Gesamt": "Total", "Gesamten Verlauf löschen? Das lässt sich nicht rückgängig machen.": "Delete the whole history? This can't be undone.", "Gespeichert:": "Saved:", "Gezupfte Gitarre, langsam und warm": "Plucked guitar, slow and warm", "Gleiches Muster, neue Anordnung": "Same pattern, new layout", "Gleichmäßig": "Even", "Gleichmäßiger Ton auf 528 Hz mit sanftem Rauschen": "Steady 528 Hz tone with soft noise", "Gleitende 808-Bässe und Hi-Hat-Rolls": "Sliding 808 bass and hi-hat rolls", "Goldene Stunde": "Golden hour", "Groß": "Large", "Große Akkorde, Streicher und treibender Beat": "Big chords, strings and a driving beat", "Große Ansicht beim Start": "Big view on start", "Großes Glockenspiel mit Stundenschlag": "Big carillon with hourly strike", "Größer, damit du sie auch aus 3 Metern Entfernung liest": "Bigger so you can read it from 3 meters away", "Grün": "Green", "Harfe zum Aufwachen": "Wake-up Harp", "Helles Ding wie bei der Eieruhr": "Bright ding like an egg timer", "Hier in der Vorschau zeigt der Link auf ein internes Fenster. Nutze ihn mit der eigenen T-Minus-Datei oder deiner eigenen Webadresse.": "In this preview the link points to an internal frame. Use it with your own T-Minus file or your own web address.", "Hintergrund": "Background", "Hintergrundgeräusche der Szene an oder aus": "Scene background sounds on or off", "Hinweis: Hier kann die Seite den Ruhezustand nicht verhindern. Öffne T-Minus direkt als Datei oder Webadresse in Chrome oder Safari, dann bleibt der Bildschirm an.": "Note: this page can't prevent sleep here. Open T-Minus directly as a file or web address in Chrome or Safari and the screen stays on.", "Hinzufügen": "Add", "Hoch": "Tall", "Hyperwürfel": "Hypercube", "Höhenlinien": "Contour lines", "Immer noch kein Ton? Lautstärke hochdrehen und am iPhone den Stumm-Schalter an der Seite ausschalten.": "Still no sound? Turn up the volume and switch off the mute switch on the side of your iPhone.", "Intervall": "Interval", "Intervall zurück / vor (beim Training) oder Szene wechseln (vor dem Start)": "Interval back / forward (during training) or change scene (before start)", "Jazz & Weltmusik": "Jazz & World", "Jazz House: Mitternacht": "Jazz House: Midnight", "Jede Tonquelle hat ihren eigenen Regler.": "Every sound source has its own slider.", "Jeder abgeschlossene Timer, jede Fokusrunde und jede Stoppuhr ab 1 Minute landet hier. Gespeichert nur in diesem Browser.": "Every finished timer, focus round and stopwatch run of 1 minute or more lands here. Saved only in this browser.", "Jetzt noch das Datum wählen.": "Now pick the date.", "Karibik Steel Drum": "Caribbean Steel Drum", "Kein Datum gewählt": "No date picked", "Keine Musik": "No music", "Kino-Epos: treibende Streicher, tiefes Blech, Trommeln": "Movie epic: driving strings, deep brass, drums", "Kirschblüte": "Cherry Blossom", "Klangröhren, die im Wind aneinanderschlagen": "Chime tubes knocking together in the wind", "Klappziffern": "Flip digits", "Kleines Fenster, das über allen Apps schwebt (M)": "Small window that floats above all apps (M)", "Klingelton": "Ringtone", "Klingelton, wenn die Zeit abläuft": "Ringtone when time runs out", "Kurze Pause": "Short break", "Körnung": "Grain", "Küchentimer": "Kitchen Timer", "Kürbisfeld": "Pumpkin Patch", "Laden hat nicht geklappt: Der Browser lässt hier kein Speichern zu.": "Loading failed: the browser doesn't allow saving here.", "Lange Pause": "Long break", "Langsame, weiche Klavierakkorde": "Slow, soft piano chords", "Lautstärke": "Volume", "Lautstärke Ansagen": "Announcement volume", "Lautstärke Klingelton": "Ringtone volume", "Lautstärke Musik": "Music volume", "Lautstärke Szenen-Geräusche": "Scene sound volume", "Leertaste": "Space", "Leichter Regen, Vogelzwitschern, kaum Musik": "Light rain, birdsong, hardly any music", "Leises Klavier": "Soft Piano", "Leiste": "Strip", "Letzte 7 Tage": "Last 7 days", "Letzte Sicherung:": "Last backup:", "Leuchtturm im Sturm": "Lighthouse in the Storm", "Level geschafft! Chiptune mit Münz-Sound": "Level cleared! Chiptune with coin sound", "Lichter der Städte": "City lights", "Liegestütze": "Push-ups", "Link zur aktuellen Einstellung kopieren": "Copy link to current setup", "Lo-Fi ohne Melodie, dazu 40-Hz-Binaural-Beat (nur mit Kopfhörern)": "Lo-fi without melody plus a 40 Hz binaural beat (headphones only)", "Lustig & Retro": "Fun & Retro", "Läuft": "Running", "Läuft weiter, auch wenn du die Seite schließt.": "Keeps running even if you close the page.", "Läuft, solange der Timer läuft. In der letzten Minute wird sie schneller und dichter.": "Plays while the timer runs. In the last minute it gets faster and denser.", "Mach dich bereit": "Get ready", "Markiert, mit ⌘C kopieren": "Selected, copy with ⌘C", "Mechanische Klingel, wie früher am Nachttisch": "Mechanical bell like the old one on the nightstand", "Mehr Möglichkeiten: Einzelfarben, Verlauf, Größe, Vorschläge": "More options: single colors, gradient, size, suggestions", "Mehrere Countdowns gleichzeitig": "Several countdowns at once", "Meine Countdowns": "My countdowns", "Menü aus- und einblenden": "Hide and show menu", "Menü ausblenden": "Hide menu", "Menü ausblenden (H)": "Hide menu (H)", "Menü blendet sich beim Start aus, die Zahlen füllen den Bildschirm. Pause holt es zurück.": "The menu hides on start and the numbers fill the screen. Pause brings it back.", "Menü einblenden": "Show menu", "Menü einblenden (H)": "Show menu (H)", "Milchstraße": "Milky Way", "Mini-Fenster": "Mini window", "Mini-Fenster schließen": "Close mini window", "Mini-Fenster über allen Apps": "Mini window above all apps", "Minuten": "Minutes", "Mitteilung, wenn die Zeit um ist": "Notification when time is up", "Mitternacht": "Midnight", "Modus": "Mode", "Musik": "Music", "Musik während der Timer läuft": "Music while the timer runs", "Muster": "Pattern", "Musterfarbe": "Pattern color", "Mustergröße": "Pattern size", "Musterstärke": "Pattern strength", "Nach dem Regen": "After the rain", "Name des Ablaufs": "Routine name", "Name, z. B. Beintraining": "Name, e.g. Leg workout", "Name, z. B. Pizza": "Name, e.g. Pizza", "Neu anordnen": "Shuffle", "Neu starten": "Restart", "Neuer Countdown": "New countdown", "Neujahr": "New Year", "Noch 1 Tag": "1 day left", "Noch keine Sicherung gespeichert.": "No backup saved yet.", "Noch nichts auf der Liste. Leg unten deinen ersten Countdown an.": "Nothing on the list yet. Add your first countdown below.", "Noch nichts erfasst. Trag auf der Startseite ein, woran du arbeitest, und starte einen Timer.": "Nothing recorded yet. Enter what you're working on on the start screen and start a timer.", "Normal: flüssige Animation. Sparsam: ruhiger und langsamer, schont den Akku. Standbild: Szene steht still.": "Normal: smooth animation. Eco: calmer and slower, easier on the battery. Still: the scene doesn't move.", "Nur Klingelton und Szenen-Geräusche": "Only ringtone and scene sounds", "Nur bei Szenen": "Scenes only", "Nur die Zahlen auf Grün, für OBS mit Chroma-Key. Esc oder Doppelklick beendet ihn.": "Just the numbers on green, for OBS with chroma key. Esc or double-click ends it.", "Nylongitarre, Kontrabass und Shaker wie am Strand von Rio": "Nylon guitar, double bass and shaker like on a beach in Rio", "Nächste Schritte": "Next steps", "Ohne Aufgabe": "No task", "Oktav-Bass, Gitarren-Stabs und Streicher wie in den 70ern": "Octave bass, guitar stabs and strings like the 70s", "Parkuhr 2 Std": "Parking 2 hr", "Party & Elektronisch": "Party & Electronic", "Passt so? Dann auf Hinzufügen.": "Looks right? Then tap Add.", "Pause vorbei": "Break over", "Pfeife": "Whistle", "Phasenfarben": "Phase colors", "Piepen": "Beep", "Pizza 12 Min": "Pizza 12 min", "Präsentation üben": "Presentation practice", "Quadratisch": "Square", "R oder Esc": "R or Esc", "Regen & Vögel": "Rain & Birds", "Regen am Fenster": "Rain on the Window", "Ruhige Klavier-Arpeggios im Stil der Klassik": "Calm classical-style piano arpeggios", "Runden": "Rounds", "Sanft & Ruhig": "Soft & Calm", "Satzpause": "Set rest", "Scheibe": "Disc", "Scheibe zeigt die Restzeit als schrumpfende Fläche, Ring als Kreis": "Disc shows the time left as a shrinking area, Ring as a circle", "Schnellstart-Links": "Quick-start links", "Schritt": "Step", "Schritt entfernen": "Remove step", "Schräge Melodie mit Umpa-Bass, Manege frei": "Quirky melody with oompah bass, let the show begin", "Schräge Streifen": "Diagonal stripes", "Schwarzes Loch": "Black Hole", "Schwerer Wobble-Bass, halbe Zeit, voll auf die Zwölf": "Heavy wobble bass, half time, right in your face", "Seit": "Since", "Sek": "Sec", "Sicherung": "Backup", "Sicherung laden": "Load backup", "Sicherung speichern": "Save backup", "Signal bei Phasenwechsel": "Signal on phase change", "Signale & Stimme": "Signals & voice", "Silvester": "New Year's Eve", "Sirene und Bordcomputer, Alarmstufe Rot": "Siren and ship computer, red alert", "So gut lesbar wie möglich, auch aus ein paar Metern Entfernung.": "As readable as possible, even from a few meters away.", "Sonnig: Rhodes-Akkorde, federnder Bass, Four-on-the-floor": "Sunny: Rhodes chords, bouncy bass, four on the floor", "Sonnige Calypso-Melodie mit Shaker": "Sunny calypso melody with shaker", "Spannung in den letzten 10 Sekunden": "Tension in the last 10 seconds", "Sparsam": "Eco", "Speichern": "Save", "Speichert Verlauf, Ziele, Favoriten, Abläufe, Countdowns und alle Einstellungen in einer Datei. Damit holst du alles zurück, wenn der Browser seine Daten löscht, oder nimmst es auf ein anderes Gerät mit.": "Saves history, goals, favorites, routines, countdowns and all settings in one file. Use it to get everything back if the browser clears its data, or to move it to another device.", "Sprachansagen": "Voice announcements", "Standbild": "Still", "Start, Pause, Weiter": "Start, pause, resume", "Starten": "Start", "Statistik & Ziele": "Stats & goals", "Statistik öffnen": "Open stats", "Std": "Hr", "Steht „Pause“ im Namen, zählt der Schritt als Pause.": "If the name contains “Rest” or “Pause”, the step counts as a rest.", "Stopp": "Stop", "Stoppuhr": "Stopwatch", "Streamer-Modus": "Streamer mode", "Streamer-Modus: Leertaste Start/Pause · R Reset · Esc oder Doppelklick beendet": "Streamer mode: Space start/pause · R reset · Esc or double-click ends", "Strukturen": "Textures", "Stunden": "Hours", "Szene": "Scene", "Szene wählen": "Pick a scene", "Szenen-Geräusche": "Scene sounds", "Szenen-Geräusche an": "Scene sounds on", "Sätze": "Sets", "Sätze & Cool-down": "Sets & cool-down", "Sätze & lange Pause": "Sets & long break", "T-Minus · Countdown-Liste": "T-Minus · Countdown list", "Tag planen": "Plan the day", "Tagesziel": "Daily goal", "Taiko-Ensemble mit dunklem Bläser-Drone": "Taiko ensemble with a dark brass drone", "Taiko-Trommeln, Blechbläser und Streicher-Ostinato": "Taiko drums, brass and string ostinato", "Tannengrün": "Pine green", "Tastatur & Links": "Keyboard & links", "Tee 4 Min": "Tea 4 min", "Thema 1": "Topic 1", "Thema 2": "Topic 2", "Thema antippen oder einzeln wählen": "Tap a theme or pick each color", "Tick-tack und dreimal Kuckuck": "Tick-tock and three cuckoos", "Tickende Uhr, Kirchenorgel und Herzschlag wie im Weltraum-Kino": "Ticking clock, church organ and heartbeat like a space movie", "Tiefes Rauschen, Delta-Wellen (mit Kopfhörern), sehr leises Klavier": "Deep noise, delta waves (with headphones), very soft piano", "Tipp: Auf der Uhr ziehen oder scrollen stellt die Minuten ein.": "Tip: drag or scroll on the clock to set the minutes.", "Trompeten, Pauken und Becken wie bei einer Siegerehrung": "Trumpets, timpani and cymbals like at a medal ceremony", "Türkis": "Turquoise", "Uhr": "Clock", "Uhrgröße": "Clock size", "Urlaub": "Vacation", "Verlauf": "History", "Verlauf löschen": "Delete history", "Verzerrte Powerchords, harte Drums, gegen Ende ein Solo": "Distorted power chords, hard drums, a solo near the end", "Vierte Dimension": "Fourth Dimension", "Vollbild": "Fullscreen", "Vollbild (F)": "Fullscreen (F)", "Vollbild, Menü weg, Bildschirm bleibt an. Klick oder Esc beendet ihn.": "Fullscreen, no menu, screen stays on. Click or Esc ends it.", "Von oben nach unten": "Top to bottom", "Vorlage entfernen": "Remove preset", "Vorlauf": "Warm-up", "Vorschau deines Hintergrunds": "Preview of your background", "Vorschläge": "Suggestions", "Was du hörst, wenn eine Phase wechselt oder die Zeit fast um ist.": "What you hear when a phase changes or time is almost up.", "Wecker & Klassiker": "Alarms & Classics", "Weiche Klangflächen, leise Zupftöne und Wasserrauschen": "Soft pads, quiet plucks and flowing water", "Weihnachten": "Christmas", "Weiter": "Resume", "Weiter geht es mit der nächsten Fokusrunde": "On to the next focus round", "Weiß": "White", "Wellen, die langsam kommen und gehen": "Waves slowly coming and going", "Werkzeuge": "Tools", "Wochenende": "Weekend", "Wofür? z. B. Urlaub": "What for? e.g. Vacation", "Woran arbeitest du? (optional)": "What are you working on? (optional)", "Wächst mit der Zeit": "Grows over time", "Während der Timer läuft, pausierst und setzt du nur zurück, wenn du die Taste 1,5 Sekunden hältst. Gegen spontanes Aufgeben.": "While the timer runs, you can only pause or reset by holding the button for 1.5 seconds. Stops you from giving up on a whim.", "Wäsche 1,5 Std": "Laundry 1.5 hr", "Wüste": "Desert", "Wüstennacht": "Desert Night", "ZEIT UM!": "TIME'S UP!", "ZEIT UM!  ★": "TIME'S UP!  ★", "Zahlen wachsen, dazu ein Herzschlag": "Numbers grow, with a heartbeat", "Zarter Walzer, sanft zum Aufwachen": "Delicate waltz, a gentle wake-up", "Zeit abgelaufen": "Time's up", "Zeit ist um": "Time is up", "Zeit um!": "Time's up!", "Zeit, Szene und Sound als Favorit speichern": "Save time, scene and sound as a favorite", "Ziehen": "Drag", "Ziel": "Goal", "Ziel erreicht in Folge": "Goal streak", "Ziffern": "Digits", "Zu deinen Countdowns hinzufügen": "Add to your countdowns", "Zufall": "Random", "Zum Pausieren gedrückt halten": "Hold to pause", "Zum Zurücksetzen die Taste gedrückt halten": "Hold the button to reset", "Zum Zurücksetzen gedrückt halten": "Hold to reset", "Zurück": "Back", "Zurücksetzen": "Reset", "Zurücksetzen (Esc stoppt auch den Alarm)": "Reset (Esc also stops the alarm)", "Zweite Farbe": "Second color", "Zwitschernde Vögel und ein leiser Gitarrenakkord": "Chirping birds and a quiet guitar chord", "Zählt hoch. Mit „Runde“ hältst du Zwischenzeiten fest.": "Counts up. Use “Lap” to record split times.", "animiert": "animated", "bei Ablauf": "when time runs out", "frei verteilt": "scattered", "für den Verlauf": "for the history", "gleichmäßig wiederholt": "evenly repeated", "iPhone: Der Alarm klingelt nur, solange T-Minus offen ist. Nicht sperren, der Bildschirm bleibt an.": "iPhone: the alarm only rings while T-Minus is open. Don't lock it, the screen stays on.", "macOS-Mitteilung, wenn die Zeit um ist und T-Minus im Hintergrund liegt. Beim ersten Start fragt der Browser nach.": "System notification when time is up and T-Minus is in the background. The browser asks the first time.", "während der Timer läuft": "while the timer runs", "★ Gespeichert": "★ Saved", "☆ Merken": "☆ Save", "Abendsonne": "Evening sun", "Abgefahren": "Far out", "Akustikgitarre": "Acoustic Guitar", "Anflug": "Approach", "Ausbruch": "Eruption", "Bambuswald": "Bamboo Forest", "Berge": "Mountains", "Bergsee": "Mountain Lake", "Blasen": "Bubbles", "Bonbon": "Candy", "Code-Welt": "Code world", "Dehnen": "Stretching", "Dreiecke": "Triangles", "ENT": "CHL", "FOK": "FOC", "Einstieg": "Intro", "Eis": "Ice", "Entspannung": "Relaxation", "Ereignishorizont": "Event horizon", "Flutlicht": "Floodlights", "Fragen": "Questions", "Gewitternacht": "Stormy night", "Gitter": "Grid", "Glut": "Embers", "Graphit": "Graphite", "Hampelmann": "Jumping jacks", "Hauptteil": "Main part", "Herbst": "Autumn", "Herbstwald": "Autumn Forest", "Herzen": "Hearts", "Honigwaben": "Honeycomb", "Kaminabend": "Fireside Evening", "Karo": "Check", "Kerzenlicht": "Candlelight", "Kino-Epos": "Movie Epic", "Kirchturm-Glocken": "Church Bells", "Kirsche": "Cherry", "Klangschale": "Singing Bowl", "Klassik-Klavier": "Classical Piano", "Kleckse": "Blobs", "Kniebeugen": "Squats", "Konfetti": "Confetti", "Konzentration": "Focus", "Korallenriff": "Coral reef", "Kuckucksuhr": "Cuckoo Clock", "Lagerfeuer": "Campfire", "Lavendelfeld": "Lavender Field", "Leinen": "Linen", "Lernblock": "Study block", "Lesen": "Reading", "Lichtpunkte": "Light dots", "Marmor": "Marble", "Meeresrauschen": "Ocean Waves", "Minze": "Mint", "Morgennebel": "Morning mist", "Morgenrot": "Dawn", "Morgenroutine": "Morning routine", "Nacht": "Night", "Neon-Gitter": "Neon grid", "Neon-Kreuzung": "Neon Crossing", "Notizen": "Notes", "Ohne": "None", "Ozean": "Ocean", "Polarlicht": "Northern Lights", "Polarnacht": "Polar night", "Punkte": "Dots", "Raster": "Grid", "Raumschiff-Alarm": "Spaceship Alarm", "Rauten": "Diamonds", "Regennacht": "Rainy night", "Ringe": "Rings", "Ringplanet": "Ringed Planet", "Rock-Hymne": "Rock Anthem", "Schlaf": "Sleep", "Schluss": "Wrap-up", "Schuppen": "Scales", "Schwimmbad": "Swimming Pool", "Siegerfanfare": "Victory Fanfare", "Sommer": "Summer", "Sonne": "Sun", "Sonnenaufgang": "Sunrise", "Sonnenuntergang": "Sunset", "Spieluhr": "Music Box", "Stadion": "Stadium", "Stadt": "City", "Sterne": "Stars", "Sternennebel": "Star Nebula", "Strahlen": "Rays", "Strand": "Beach", "Streifen": "Stripes", "Taiko-Trommeln": "Taiko Drums", "Tiefsee": "Deep sea", "Unterwasser": "Underwater", "Vogelmorgen": "Bird Morning", "Vollmond": "Full moon", "Vulkan": "Volcano", "Waben": "Hexagons", "Wald": "Forest", "Wanderkarte": "Hiking map", "Wellen": "Waves", "Weltraum": "Space", "Weltraum-Orgel": "Space Organ", "Windspiel": "Wind Chimes", "Winterdorf": "Winter Village", "Wolken": "Clouds", "Zickzack": "Zigzag", "Zirkeltraining": "Circuit training", "Zirkusmarsch": "Circus March", "Fokus": "Focus", "Runde": "Lap", "Neu": "New", "Beenden": "End", "Sekunden": "Seconds", "Geschafft!": "Done!", "Letzte Runde": "Last round", "Heute": "Today", "AUS": "OFF", "Wecker": "Alarms", "Sanft": "Soft", "Episch": "Epic", "Lustig": "Fun", "Alle 30": "All 30", "Streamer-Modus: Leertaste Start/Pause": "Streamer mode: Space start/pause", "R Reset": "R reset", "Esc oder Doppelklick beendet": "Esc or double-click ends", "EMOM 10 Min": "EMOM 10 min", "heute": "today", "gestern": "yesterday", "Sprache / Language": "Language / Sprache", "Deutsch oder Englisch. Die Seite lädt dafür kurz neu.": "English or German. The page reloads briefly.", "Stunden von Schritt": "Hours of step"};
+const I18P = [
+[/^Gesamt (.+)$/, (m, a) => 'Total ' + a],
+[/^Ende (.+)$/, (m, a) => 'End ' + a],
+[/^Ziel (\d+)$/, (m, a) => 'Goal ' + a],
+[/^Ziel (.+)$/, (m, a) => 'Target ' + a],
+[/^Noch (\d+) Tage?(?: bis (.+))?$/, (m, d, n) => d + (d === '1' ? ' day' : ' days') + (n ? ' until ' + T(n) : ' left')],
+[/^noch (\d[\d:]*)$/, (m, a) => a + ' left'],
+[/^Pause · (gleich .+)$/, (m, a) => 'Rest · ' + T(a)],
+[/^Seit (.+)$/, (m, a) => 'Since ' + a],
+[/^Runden (\d+)$/, (m, a) => 'Laps ' + a],
+[/^Runde (\d+)$/, (m, a) => 'Lap ' + a],
+[/^Runde (\d+)\/(\d+)$/, (m, a, b) => `Round ${a}/${b}`],
+[/^Satz (\d+)\/(\d+)$/, (m, a, b) => `Set ${a}/${b}`],
+[/^gleich Runde (\d+)$/, (m, a) => 'next: round ' + a],
+[/^gleich Satz (\d+)$/, (m, a) => 'next: set ' + a],
+[/^Schritt (\d+)\/(\d+)$/, (m, a, b) => `Step ${a}/${b}`],
+[/^Schritt (\d+)$/, (m, a) => 'Step ' + a],
+[/^Durchgang (\d+)\/(\d+)$/, (m, a, b) => `Round ${a}/${b}`],
+[/^(Name|Stunden|Minuten|Sekunden) von Schritt (\d+)$/, (m, a, b) => T(a) + ' of step ' + b],
+[/^(\d+) Schritte(?: × (\d+)(?: Durchgänge)?)?$/, (m, a, b) => a + ' steps' + (b ? ' × ' + b + ' rounds' : '')],
+[/^zusammen (.+)$/, (m, a) => 'total ' + a],
+[/^Heute (.+)$/, (m, a) => 'Today ' + T(a)],
+[/^Farbthema (.+)$/, (m, a) => 'Color theme ' + T(a)],
+[/^(\d+) animierte Szenen in (\d+) Kategorien\..*$/, (m, a, b) => `${a} animated scenes in ${b} categories. Tap one and it starts right away. Prefer a calm picture? Build your own under “Custom background”.`],
+[/^(\d+) Töne$/, (m, a) => a + ' sounds'],
+[/^(\d+) Szenen?$/, (m, a) => a + (a === '1' ? ' scene' : ' scenes')],
+[/^(\d+) × (\d+) Runden$/, (m, a, b) => `${a} × ${b} rounds`],
+[/^(\d+) Runden$/, (m, a) => a + ' rounds'],
+[/^(\d+) Tage? (\d+) Std$/, (m, a, b) => a + (a === '1' ? ' day ' : ' days ') + b + ' hr'],
+[/^(\d+) Tage?$/, (m, a) => a + (a === '1' ? ' day' : ' days')],
+[/^Timer (.+)$/, (m, a) => 'Timer ' + T(a)],
+[/^\+(\d+) weitere$/, (m, a) => '+' + a + ' more'],
+[/^(.+) ist abgelaufen$/, (m, a) => a + ' is up'],
+[/^(.+) ist auf der Liste\.$/, (m, a) => a + ' is on the list.'],
+[/^(.+): Es ist so weit!$/, (m, a) => a + ": It's time!"],
+[/^Gespeichert: (.+)$/, (m, a) => 'Saved: ' + a],
+[/^Letzte Sicherung: (.+)\.$/, (m, a) => 'Last backup: ' + a.replace(/^vor (\d+) Tagen$/, '$1 days ago').replace('heute', 'today').replace('gestern', 'yesterday') + '.'],
+[/^Die Zeit war schon vor (\d+) (Sekunden|Minuten) um\..*$/, (m, a, u) => `Time ran out ${a} ${u === 'Sekunden' ? 'seconds' : 'minutes'} ago. On iPhone, T-Minus only rings while the app is open.`],
+[/^Sicherung vom (.+) laden\? Sie enthält (\d+) Einträge im Verlauf\..*$/, (m, a, b) => `Load the backup from ${a}? It has ${b} history entries. Your current data and settings will be replaced.`],
+[/^KW (\d+)$/, (m, a) => 'Wk ' + a],
+[/^(Motivation|Konzentration|Entspannung|Energie|Schlaf): (.+)$/, (m, a, b) => T(a) + ': ' + b],
+[/^(.+) löschen$/, (m, a) => 'Delete ' + a],
+[/^(.+) entfernen$/, (m, a) => 'Remove ' + a],
+[/^[\d\s:,.×\/+–-]*\d[\d\s:,.×\/+–-]*(?:(?:Min|Std|Sek|s)\b[\d\s:,.×\/+–-]*)+$/, m => m.replace(/(\d),(\d)/g, '$1.$2').replace(/\bMin\b/g, 'min').replace(/\bStd\b/g, 'hr').replace(/\bSek\b/g, 'sec')]
+];
+const _tc = new Map();
+function T(s) {
+  if (LANG !== 'en' || typeof s !== 'string') return s;
+  const k = s.trim(); if (!k || !/[A-Za-zÄÖÜäöüß]/.test(k)) return s;
+  let r = _tc.get(s); if (r !== undefined) return r;
+  r = I18N[k];
+  if (r === undefined) {
+    r = k;
+    for (const [re, f] of I18P) { if (re.test(k)) { r = k.replace(re, f); break; } }
+    if (r === k && k.includes(' · ')) r = k.split(' · ').map(T).join(' · ');
+    if (r === k && window.__i18nMiss) window.__i18nMiss.add(k);
+  }
+  r = r === k ? s : s.replace(k, () => r);
+  if (_tc.size > 3000) _tc.clear(); _tc.set(s, r); return r;
+}
+const I18N_ATTR = ['title', 'placeholder', 'aria-label'];
+function i18nNode(n) {
+  if (n.nodeType === 3) { const v = n.nodeValue, t = T(v); if (t !== v) n.nodeValue = t; }
+  else if (n.nodeType === 1) {
+    if (n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
+    for (const a of I18N_ATTR) { const v = n.getAttribute(a); if (v) { const t = T(v); if (t !== v) n.setAttribute(a, t); } }
+    for (let c = n.firstChild; c; c = c.nextSibling) i18nNode(c);
+  }
+}
+function i18nWatch(doc) {
+  if (LANG !== 'en' || !doc) return;
+  doc.documentElement.lang = 'en'; i18nNode(doc.documentElement);
+  new MutationObserver(ms => { for (const m of ms) {
+    if (m.type === 'characterData') i18nNode(m.target);
+    else if (m.type === 'attributes') { const v = m.target.getAttribute(m.attributeName); if (v) { const t = T(v); if (t !== v) m.target.setAttribute(m.attributeName, t); } }
+    else m.addedNodes.forEach(i18nNode);
+  } }).observe(doc.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTR });
+}
+if (LANG === 'en') {
+  const P = CanvasRenderingContext2D.prototype;
+  ['fillText', 'strokeText', 'measureText'].forEach(fn => { const o = P[fn]; P[fn] = function (t, ...a) { return o.call(this, typeof t === 'string' ? T(t) : t, ...a); }; });
+  const cf = window.confirm.bind(window); window.confirm = m => cf(T(m));
+  const al = window.alert.bind(window); window.alert = m => al(T(m));
+}
+
 /* ================= shared drawing helpers ================= */
 const TAU = Math.PI * 2;
 const hash = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
@@ -2704,7 +2794,13 @@ const Sound = (() => {
     })));
     return vload;
   }
+  const VOICE_EN = { half: 'Halfway', min1: 'One minute left', sec10: 'Ten seconds', n3: 'Three', n2: 'Two', n1: 'One', go: 'Go', rest: 'Rest', last: 'Last round', done: 'Done', short: 'Short break', long: 'Long break', focus: 'Focus', on: 'Voice on', prep: 'Get ready' };
   function say(key) {
+    if (LANG === 'en') {
+      const ss = window.speechSynthesis; if (!ss || !VOICE_EN[key]) return;
+      try { ss.cancel(); const u = new SpeechSynthesisUtterance(VOICE_EN[key]); u.lang = 'en-US'; u.rate = 1.05; u.volume = Math.min(1, buses && buses.voice ? buses.voice.gain.value : 1); ss.speak(u); } catch (e) {}
+      return;
+    }
     const a = get(); if (!a) return; loadVoice();
     const play = () => {
       const b = vbuf[key]; if (!b) return;
@@ -4576,7 +4672,7 @@ const Scene = (() => {
   let phases = [], pi = 0;
   let voiceOn = load('voice', '0') === '1', dramaOn = load('drama', '1') === '1';
   let elapsed = 0, wBase = 0, startAt = 0, laps = [], lastSecs = -1, dateName = '';
-  const clockTime = d => new Date(d).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const clockTime = d => new Date(d).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const fmtMs = ms => { const t = Math.floor(ms / 10), s = Math.floor(t / 100); return fmt(s) + ',' + pad(t % 100); };
   const say = key => { if (voiceOn) Sound.say(key); };
   const intOf = (el, lo, hi, d) => { const v = parseInt(el.value); return isNaN(v) ? d : Math.min(hi, Math.max(lo, v)); };
@@ -4614,7 +4710,7 @@ const Scene = (() => {
     phases = [];
     if (mode === 'hiit' && hk === 'seq') {
       const L = seq.steps.length, R = seq.rep;
-      for (let r = 1; r <= R; r++) seq.steps.forEach((st, i) => { const rest = /pause/i.test(st.n); phases.push({ k: rest ? 'rest' : 'work', step: true, secs: st.s, label: (st.n.trim() || 'Schritt ' + (i + 1)) + (R > 1 ? ` · ${r}/${R}` : ''), r, n: R, s: 1, i, L }); });
+      for (let r = 1; r <= R; r++) seq.steps.forEach((st, i) => { const rest = /pause|rest|break/i.test(st.n); phases.push({ k: rest ? 'rest' : 'work', step: true, secs: st.s, label: (st.n.trim() || 'Schritt ' + (i + 1)) + (R > 1 ? ` · ${r}/${R}` : ''), r, n: R, s: 1, i, L }); });
       return;
     }
     if (mode === 'hiit') {
@@ -4643,7 +4739,7 @@ const Scene = (() => {
   }
   function labelText() {
     if (state === 'done') return mode === 'date' ? (dateName ? dateName + '!' : 'Es ist so weit!') : phases.length ? 'Geschafft!' : 'Zeit abgelaufen';
-    if (mode === 'clock') return new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+    if (mode === 'clock') return new Date().toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
     if (mode === 'watch') return curTask.trim() || 'Stoppuhr';
     if (mode === 'date') return dateLabel(Math.ceil(remaining / 1000));
     if (phases.length && state !== 'idle') return phases[pi].label;
@@ -4728,10 +4824,10 @@ const Scene = (() => {
     if (mode === 'date') {
       const tg = state === 'idle' ? dateTarget() : endAt;
       L.textContent = isNaN(tg) ? 'Kein Datum gewählt' : tg <= Date.now() && state === 'idle' ? 'Datum liegt in der Vergangenheit' : (d => d > 1 ? `Noch ${d} Tage` : d === 1 ? 'Noch 1 Tag' : 'Heute')(Math.floor(Math.max(0, tg - Date.now()) / 86400000));
-      R.textContent = isNaN(tg) ? '' : 'Ziel ' + new Date(tg).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      R.textContent = isNaN(tg) ? '' : 'Ziel ' + new Date(tg).toLocaleString(LOC, { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
       return;
     }
-    if (mode === 'clock') { const d = new Date(); L.textContent = d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }); R.textContent = 'KW ' + kw(d); return; }
+    if (mode === 'clock') { const d = new Date(); L.textContent = d.toLocaleDateString(LOC, { day: '2-digit', month: '2-digit', year: 'numeric' }); R.textContent = 'KW ' + kw(d); return; }
     if (mode === 'hiit' && hk === 'seq') {
       if (state === 'idle' || !phases[pi]) { L.textContent = `${seq.steps.length} Schritte${seq.rep > 1 ? ' × ' + seq.rep : ''}`; R.textContent = 'Gesamt ' + fmt(total); return; }
       const p = phases[pi]; L.textContent = `Schritt ${p.i + 1}/${p.L}` + (p.n > 1 ? ` · Durchgang ${p.r}/${p.n}` : '');
@@ -5258,7 +5354,7 @@ const Scene = (() => {
     return (h ? h + ':' + p2(m) : m) + ':' + p2(s % 60);
   }
   function cdSub(c) {
-    if (c.kind === 'date') return new Date(c.end).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    if (c.kind === 'date') return new Date(c.end).toLocaleString(LOC, { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     const m = Math.round(c.total / 60000); return 'Timer ' + (m >= 60 ? Math.floor(m / 60) + ' Std' + (m % 60 ? ' ' + (m % 60) + ' Min' : '') : m + ' Min');
   }
   const cdSorted = () => [...cds].sort((a, b) => (a.end <= Date.now()) - (b.end <= Date.now()) || a.end - b.end);
@@ -5327,7 +5423,7 @@ const Scene = (() => {
   const cdNote = $('cdNote'), cdName = $('cdName'), cdDate = $('cdDate'), cdH = $('cdH'), cdM = $('cdM');
   function nextDate(mo, da) { const n = new Date(); let d = new Date(n.getFullYear(), mo, da); if (d <= n) d = new Date(n.getFullYear() + 1, mo, da); return d; }
   $('cdPresets').addEventListener('click', e => {
-    const b = e.target.closest('[data-p]'); if (!b) return; const [k, v, name] = b.dataset.p.split('|');
+    const b = e.target.closest('[data-p]'); if (!b) return; const [k, v, name0] = b.dataset.p.split('|'), name = T(name0);
     cdName.value = name;
     if (k === 'dur') { setCdKind('dur'); const m = +v; cdH.value = Math.floor(m / 60); cdM.value = m % 60; }
     else { setCdKind('date'); if (v) { const [mo, da] = v.split('-').map(Number); cdDate.value = toLocalInput(nextDate(mo - 1, da)); } else { cdDate.value = ''; cdDate.focus(); } }
@@ -5461,6 +5557,7 @@ body:hover .pb{opacity:1}.pb button{font:700 12px system-ui,sans-serif;color:#ff
         const cv = d.createElement('canvas'), bar = d.createElement('div'); bar.className = 'pb';
         bar.innerHTML = '<button id="pgo" type="button">Start</button><button id="pplus" type="button">+1 Min</button><button id="preset" type="button">Reset</button><button id="pback" type="button">Zurück</button>';
         d.body.append(cv, bar);
+        i18nWatch(d);
         d.getElementById('pgo').addEventListener('click', pipGo);
         d.getElementById('pplus').addEventListener('click', () => $('plus').click());
         d.getElementById('preset').addEventListener('click', () => { cdStop(); reset(); });
@@ -5631,7 +5728,7 @@ body:hover .pb{opacity:1}.pb button{font:700 12px system-ui,sans-serif;color:#ff
   function notify(title, body) {
     try {
       if (!notifOn || !hasNotif() || Notification.permission !== 'granted' || !document.hidden) return;
-      const n = new Notification(title, { body, tag: 'tminus', renotify: true, requireInteraction: true });
+      const n = new Notification(T(title), { body: T(body), tag: 'tminus', renotify: true, requireInteraction: true });
       n.onclick = () => { try { window.focus(); } catch (e) {} n.close(); };
     } catch (e) {}
   }
@@ -5697,13 +5794,13 @@ body:hover .pb{opacity:1}.pb button{font:700 12px system-ui,sans-serif;color:#ff
     if (!rows.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Noch nichts erfasst. Trag auf der Startseite ein, woran du arbeitest, und starte einen Timer.'; ts.append(p); }
     rows.slice(0, 8).forEach(([k, s]) => { const r = document.createElement('div'); r.className = 'trow'; const n = document.createElement('span'); n.textContent = k; const b = document.createElement('i'); b.style.width = (s / mx * 100) + '%'; const m = document.createElement('b'); m.textContent = Math.round(s / 60) + ' Min'; const tr = document.createElement('div'); tr.className = 'ttrack'; tr.append(b); r.append(n, tr, m); ts.append(r); });
     const hl = $('histList'); hl.textContent = '';
-    hist.slice(-25).reverse().forEach(h => { const r = document.createElement('div'); r.className = 'hrow'; const d = new Date(h.t); const a = document.createElement('span'); a.textContent = d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); const b = document.createElement('span'); b.textContent = h.k + (h.task ? ' · ' + h.task : ''); const c = document.createElement('b'); c.textContent = Math.round(h.s / 60) + ' Min'; r.append(a, b, c); hl.append(r); });
+    hist.slice(-25).reverse().forEach(h => { const r = document.createElement('div'); r.className = 'hrow'; const d = new Date(h.t); const a = document.createElement('span'); a.textContent = d.toLocaleDateString(LOC, { weekday: 'short', day: '2-digit', month: '2-digit' }) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); const b = document.createElement('span'); b.textContent = h.k + (h.task ? ' · ' + h.task : ''); const c = document.createElement('b'); c.textContent = Math.round(h.s / 60) + ' Min'; r.append(a, b, c); hl.append(r); });
     if (!hist.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Der Verlauf ist leer.'; hl.append(p); }
   }
   $('goalSel').addEventListener('click', e => { const b = e.target.closest('[data-goal]'); if (!b) return; goal = +b.dataset.goal; save('goal', String(goal)); syncToday(); renderStats(); });
   $('csvBtn').addEventListener('click', () => {
-    const rows = [['Datum', 'Uhrzeit', 'Art', 'Aufgabe', 'Minuten', 'Einheiten']].concat(hist.map(h => { const d = new Date(h.t); return [d.toLocaleDateString('de-DE'), pad(d.getHours()) + ':' + pad(d.getMinutes()), h.k, (h.task || '').replace(/;/g, ','), (h.s / 60).toFixed(1).replace('.', ','), h.u || 0]; }));
-    const blob = new Blob(['﻿' + rows.map(r => r.join(';')).join('\n')], { type: 'text/csv;charset=utf-8' }), fname = 't-minus-verlauf-' + dKey(Date.now()) + '.csv';
+    const rows = [['Datum', 'Uhrzeit', 'Art', 'Aufgabe', 'Minuten', 'Einheiten'].map(T)].concat(hist.map(h => { const d = new Date(h.t); return [d.toLocaleDateString(LOC), pad(d.getHours()) + ':' + pad(d.getMinutes()), h.k, (h.task || '').replace(/;/g, ','), (h.s / 60).toFixed(1).replace('.', LANG === 'en' ? '.' : ','), h.u || 0]; }));
+    const blob = new Blob(['﻿' + rows.map(r => r.join(';')).join('\n')], { type: 'text/csv;charset=utf-8' }), fname = (LANG === 'en' ? 't-minus-history-' : 't-minus-verlauf-') + dKey(Date.now()) + '.csv';
     if (dlApi) { dlApi.save({ filename: fname, data: blob }).catch(() => {}); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 't-minus-verlauf-' + dKey(Date.now()) + '.csv'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   });
@@ -5714,6 +5811,7 @@ body:hover .pb{opacity:1}.pb button{font:700 12px system-ui,sans-serif;color:#ff
   /* ================= v19: Uhr-Designs ================= */
   { const g = $('fTicks'); for (let i = 0; i < 60; i++) { const a = i / 60 * TAU, l = i % 5 ? 3 : 6; const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); ln.setAttribute('x1', Math.sin(a) * 47); ln.setAttribute('y1', -Math.cos(a) * 47); ln.setAttribute('x2', Math.sin(a) * (47 - l)); ln.setAttribute('y2', -Math.cos(a) * (47 - l)); if (!(i % 5)) ln.setAttribute('class', 'maj'); g.append(ln); } }
   function setFace(f) { face = f; save('face', f); app.dataset.face = f; document.querySelectorAll('[data-face]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.face === f))); requestAnimationFrame(fitClock); drawFace(); }
+  document.querySelectorAll('#langSel [data-lang]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)); b.addEventListener('click', () => { if (b.dataset.lang === LANG) return; save('lang', b.dataset.lang); location.reload(); }); });
   ['faceSel', 'faceQuick'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-face]'); if (b) setFace(b.dataset.face); }));
   function faceFrac() {
     if (mode === 'clock') { const d = new Date(); return d.getSeconds() / 60 + d.getMilliseconds() / 60000; }
@@ -5753,6 +5851,7 @@ body:hover .pb{opacity:1}.pb button{font:700 12px system-ui,sans-serif;color:#ff
     ['Morgenroutine', [['Dehnen', 300], ['Meditation', 600], ['Tag planen', 300]], 1],
     ['Präsentation üben', [['Einstieg', 120], ['Hauptteil', 480], ['Schluss', 120], ['Fragen', 300]], 1]
   ];
+  if (LANG === 'en') SEQ_PRESETS.forEach(p => { p[0] = T(p[0]); p[1].forEach(x => { x[0] = T(x[0]); }); });
   try { seq = JSON.parse(load('seq', 'null')); } catch (e) {}
   if (!seq || !Array.isArray(seq.steps) || !seq.steps.length) seq = { steps: SEQ_PRESETS[0][1].map(([n, s]) => ({ n, s })), rep: SEQ_PRESETS[0][2] };
   const saveSeq = () => save('seq', JSON.stringify(seq));
@@ -5918,7 +6017,7 @@ body:hover .pb{opacity:1}.pb button{font:700 12px system-ui,sans-serif;color:#ff
     let obj = null; try { obj = JSON.parse(await file.text()); } catch (er) {}
     if (!obj || obj.app !== 'T-Minus' || !obj.data || typeof obj.data !== 'object') { $('bkNote').textContent = 'Das ist keine T-Minus-Sicherung.'; return; }
     let n = 0; try { n = (JSON.parse(obj.data.hist || '[]') || []).length; } catch (er) {}
-    if (!confirm(`Sicherung vom ${new Date(obj.saved).toLocaleDateString('de-DE')} laden? Sie enthält ${n} Einträge im Verlauf. Deine aktuellen Daten und Einstellungen werden dabei ersetzt.`)) return;
+    if (!confirm(`Sicherung vom ${new Date(obj.saved).toLocaleDateString(LOC)} laden? Sie enthält ${n} Einträge im Verlauf. Deine aktuellen Daten und Einstellungen werden dabei ersetzt.`)) return;
     try { Object.keys(backupData()).forEach(k => localStorage.removeItem('tminus.' + k)); Object.entries(obj.data).forEach(([k, v]) => { if (typeof v === 'string' && /^[\w.-]{1,40}$/.test(k)) localStorage.setItem('tminus.' + k, v); }); } catch (er) { $('bkNote').textContent = 'Laden hat nicht geklappt: Der Browser lässt hier kein Speichern zu.'; return; }
     location.reload();
   });
@@ -5945,6 +6044,8 @@ body:hover .pb{opacity:1}.pb button{font:700 12px system-ui,sans-serif;color:#ff
   if (mode === 'date' && run && run.target > Date.now() + 1000) startDate(run.total);
   else applyLink();
 })();
+i18nWatch(document);
+if (LANG === 'en') { const l = document.querySelector('label[for="inRest"]'); if (l) l.textContent = 'Rest'; }
 
 </script>
 
